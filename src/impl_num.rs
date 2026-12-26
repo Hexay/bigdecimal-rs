@@ -17,17 +17,6 @@ use crate::BigDecimal;
 use crate::BigDecimalRef;
 use crate::ParseBigDecimalError;
 
-#[cfg(not(feature = "std"))]
-// f64::powi is only available in std, no_std must use libm
-fn powi(x: f64, n: i32) -> f64 {
-    libm::pow(x, n as f64)
-}
-
-#[cfg(feature = "std")]
-fn powi(x: f64, n: i32) -> f64 {
-    x.powi(n)
-}
-
 impl Num for BigDecimal {
     type FromStrRadixErr = ParseBigDecimalError;
 
@@ -205,11 +194,6 @@ impl ToPrimitive for BigDecimalRef<'_> {
         }
 
         match scale.to_i32().and_then(i32::checked_neg) {
-            Some(pow) if 0 <= pow => {
-                // 'simple' integer case
-                let f = int_cow.to_f64().map(copy_sign_to_float)?;
-                (f * powi(10.0, pow)).into()
-            }
             Some(exp) => {
                 // format decimal as floating point and let the default parser generate the f64
                 #[cfg(not(feature = "std"))]
@@ -355,6 +339,9 @@ mod test {
         impl_case!(case_50000d0000: "50000.0000" => 50000.0);
 
         impl_case!(case_13100e4: "13100e4" => 131000000.0);
+        impl_case!(case_3e25: "3e25" => 3e25);
+        impl_case!(case_999e33: "999e33" => 999e33);
+        impl_case!(case_n834e38: "-834e38" => -834e38);
 
         impl_case!(case_44223e9999: "44223e9999" => f64::INFINITY);
         impl_case!(case_neg44223e9999: "-44223e9999" => f64::NEG_INFINITY);
