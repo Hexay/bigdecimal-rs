@@ -68,8 +68,8 @@ pub(crate) fn impl_cbrt_uint_scale(
         );
     }
 
-    let result_digits = integer_digits.nth_root(3);
-    let result_digits_count = count_decimal_digits_uint(&result_digits);
+    let root = integer_digits.nth_root(3);
+    let result_digits_count = count_decimal_digits_uint(&root);
     debug_assert!(result_digits_count > precision.get());
 
     let digits_to_trim = result_digits_count - precision.get();
@@ -79,7 +79,7 @@ pub(crate) fn impl_cbrt_uint_scale(
     new_scale -= digits_to_trim as i64;
 
     let divisor = ten_to_the_uint(digits_to_trim);
-    let (mut result_digits, remainder) = result_digits.div_rem(&divisor);
+    let (mut result_digits, remainder) = root.div_rem(&divisor);
 
     let remainder_digits = remainder.to_radix_le(10);
     let insig_digit0;
@@ -95,7 +95,8 @@ pub(crate) fn impl_cbrt_uint_scale(
     }
 
     let insig_data = rounding::InsigData::from_digit_and_lazy_trailing_zeros(
-        rounding_data, insig_digit0, || { trailing_digits.iter().all(Zero::is_zero) }
+        rounding_data, insig_digit0,
+        || { trailing_digits.iter().all(Zero::is_zero) && root.pow(3u32) == *integer_digits }
     );
 
     // lowest digit to round
@@ -181,6 +182,10 @@ mod test {
     impl_test!(case_833636d150970875_prec5_halfup; prec=5; round=HalfUp; "833636.150970875" => "94.115");
     impl_test!(case_833636d150970875_prec4_halfup; prec=4; round=HalfUp; "833636.150970875" => "94.12");
     impl_test!(case_833636d150970875_prec20_up; prec=20; round=Up; "833636.150970875" => "94.115000");
+
+    impl_test!(case_1d000000000000000000001_prec5_up; prec=5; round=Up; "1.000000000000000000001" => "1.0001");
+    impl_test!(case_n1d000000000000000000001_prec5_floor; prec=5; round=Floor; "-1.000000000000000000001" => "-1.0001");
+    impl_test!(case_1d331_prec5_up; prec=5; round=Up; "1.331" => "1.1000");
 
     #[cfg(property_tests)]
     mod prop {

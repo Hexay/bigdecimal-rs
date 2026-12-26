@@ -16,7 +16,8 @@ pub(crate) fn impl_sqrt(n: &BigUint, scale: i64, ctx: &Context) -> BigDecimal {
     let wanted_digits = 2 * (prec + extra_rounding_digit_count);
     let base_exponent = wanted_digits.saturating_sub(num_digits);
     let exponent = base_exponent + ((scale as u64 ^ base_exponent) & 1);
-    let sqrt_digits = (n * ten_to_the_uint(exponent)).sqrt();
+    let shifted_n = n * ten_to_the_uint(exponent);
+    let mut sqrt_digits = shifted_n.sqrt();
 
     // Calculate the scale of the result
     let result_scale_digits = 2 * (2 * prec - scale_diff) - 1;
@@ -25,6 +26,13 @@ pub(crate) fn impl_sqrt(n: &BigUint, scale: i64, ctx: &Context) -> BigDecimal {
 
     // Round the value so it has the correct precision requested
     result_scale += count_decimal_digits_uint(&sqrt_digits).saturating_sub(prec);
+
+    // the digits may end in zeros although the root goes on; one more digit makes it round correctly
+    if &sqrt_digits * &sqrt_digits != shifted_n {
+        sqrt_digits = sqrt_digits * 10u8 + 1u8;
+        result_scale += 1;
+    }
+
     let unrounded_result = BigDecimal::new(sqrt_digits.into(), result_scale.to_i64().unwrap());
     unrounded_result.with_precision_round(ctx.precision(), ctx.rounding_mode())
 }

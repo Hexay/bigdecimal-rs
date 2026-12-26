@@ -120,6 +120,11 @@ fn test_sqrt_rounding() {
     }
 }
 
+impl_case!(case_1d000000000000000000001_prec5_up; prec=5; round=Up; "1.000000000000000000001" => "1.0001");
+impl_case!(case_1d00010000250000000000001_prec5; prec=5; round=HalfEven; "1.00010000250000000000001" => "1.0001");
+impl_case!(case_1d000100002500_prec5; prec=5; round=HalfEven; "1.0001000025" => "1.0000");
+impl_case!(case_1d21_prec5_up; prec=5; round=Up; "1.21" => "1.1000");
+
 #[cfg(property_tests)]
 mod prop {
     use super::*;
