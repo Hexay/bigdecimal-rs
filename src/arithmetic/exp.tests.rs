@@ -19,6 +19,11 @@ macro_rules! test_case {
 test_case!(case_1_prec1: "1", prec=1 => "3");
 test_case!(case_1_prec1_rounddown: "1", prec=1, round=Down => "2");
 
+test_case!(case_1610d1_prec2: "1610.1", prec=2 => "1.8E+699");
+test_case!(case_1916_prec5: "1916", prec=5 => "1.2830E+832");
+test_case!(case_n1916_prec5: "-1916", prec=5 => "7.7942E-833");
+test_case!(case_174d7_prec100: "174.7", prec=100 => "7434401101670966436954238062983545369739066782302354761642810871983957502386.083830547883549847061386");
+
 test_case!(case_0: "0", prec=10 => "1");
 test_case!(case_1_prec10: "1", prec=10 => "2.718281828");
 test_case!(case_1_prec100: "1", prec=100 => "2.718281828459045235360287471352662497757247093699959574966967627724076630353547594571382178525166427");

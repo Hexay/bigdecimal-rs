@@ -17,7 +17,9 @@ pub(crate) fn impl_exp(n: BigDecimalRef, ctx: &Context) -> BigDecimal {
     // n ~= x * 2^k
     let (x, k) = factor_two_to_k_scale(WithScale { value: n.digits, scale: n.scale });
 
-    let target_precision = ctx.precision().get();
+    // each of the k squarings doubles the relative error of the sum
+    let extra_digits = (f64::from(k) * LOG10_2).ceil() as u64 + 5;
+    let target_precision = ctx.precision().get() + extra_digits;
 
     // always at least 3 u64's worth of bits
     let target_precision_bits = digit_to_bit_count(target_precision).max(64 * 3) + k as u64;
