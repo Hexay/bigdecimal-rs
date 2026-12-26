@@ -791,6 +791,9 @@ impl BigDecimal {
     ///
     #[inline]
     pub fn powi_with_context(&self, exp: i64, ctx: &Context) -> BigDecimal {
+        if exp == 0 {
+            return BigDecimal::one();
+        }
         if self.is_zero() || self.is_one() {
             return self.clone();
         }

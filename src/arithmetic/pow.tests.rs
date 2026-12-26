@@ -264,3 +264,10 @@ mod pow_misc {
     // This test case fails without some extra margin (the number ends with 8.489 and gets rounded to 9 instead of 8)
     impl_case!(case_misc_7: "-946773878.6364634037017822265625", 4294967295i64);
 }
+
+#[test]
+fn powi_of_zero() {
+    let zero = BigDecimal::zero();
+    assert_eq!(zero.powi(0), BigDecimal::one());
+    assert_eq!(zero.powi(3), zero);
+}
